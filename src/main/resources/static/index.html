@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StayEase | Hotel Booking</title>
+    <style>
+        :root{
+            --bg:#f5f7fb; --card:#ffffff; --text:#1b2333; --muted:#6b7488; --line:#e4e8f0;
+            --brand:#4f46e5; --brand-d:#4338ca; --ok:#16a34a; --bad: #258635; --warn:#d97706;
+            --shadow:0 4px 18px rgba(20,30,60,.08); --r:14px;
+        }
+        @media (prefers-color-scheme:dark){
+            :root{--bg:#0f1420;--card:#171d2d;--text:#e8ecf5;--muted:#93a0ba;--line:#262e45;--shadow:0 4px 18px rgba(0,0,0,.4)}
+        }
+        *{box-sizing:border-box}
+        body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+        header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+        .bar{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+        .brand{font-weight:800;font-size:20px;color:var(--brand);letter-spacing:-.3px}
+        nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+        nav button{background:none;border:0;padding:8px 14px;border-radius:999px;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+        nav button:hover{background:var(--bg)}
+        nav button.active{background:var(--brand);color:#fff}
+        .user{display:flex;align-items:center;gap:10px;font-size:14px}
+        .badge{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--bg);color:var(--muted)}
+        .badge.CONFIRMED{background:#dcfce7;color:#166534}
+        .badge.CANCELLED{background:#fee2e2;color:#991b1b}
+        .badge.ADMIN{background:#ede9fe;color:#5b21b6}
+        main{max-width:1100px;margin:auto;padding:22px 16px 60px}
+        section{display:none}
+        section.active{display:block}
+        h2{margin:6px 0 16px;font-size:22px}
+        .hero{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:var(--r);padding:26px;margin-bottom:22px;box-shadow:var(--shadow)}
+        .hero h1{margin:0 0 6px;font-size:28px;letter-spacing:-.5px}
+        .hero p{margin:0 0 18px;opacity:.9}
+        .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+        label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;opacity:.85}
+        input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--text)}
+        input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+        .btn{padding:10px 18px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;transition:.15s}
+        .btn:hover{background:var(--brand-d)}
+        .btn:disabled{opacity:.6;cursor:wait}
+        .btn.light{background:#fff;color:var(--brand)}
+        .btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+        .btn.danger{background:var(--bad)}
+        .btn.sm{padding:6px 12px;font-size:13px}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+        .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+        .card h3{margin:0;font-size:17px}
+        .muted{color:var(--muted);font-size:14px}
+        .price{font-size:20px;font-weight:800}
+        .price small{font-weight:500;color:var(--muted);font-size:13px}
+        .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+        .stars{color:#f59e0b;font-weight:700}
+        .empty{padding:40px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+        table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+        th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+        th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+        .scroll{overflow-x:auto;margin-bottom:26px}
+        .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:22px;box-shadow:var(--shadow)}
+        .panel h3{margin:0 0 12px}
+        dialog{border:0;border-radius:var(--r);padding:22px;width:min(440px,92vw);background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+        dialog::backdrop{background:rgba(10,15,30,.55)}
+        dialog h3{margin:0 0 12px}
+        .stack{display:grid;gap:12px}
+        .password-row{display:flex;gap:8px;align-items:stretch}
+        .password-row input{flex:1;min-width:0}
+        .password-row .btn{white-space:nowrap;min-width:76px}
+        .tabs{display:flex;gap:6px;margin-bottom:14px}
+        .tabs button{flex:1;padding:8px;border:1px solid var(--line);background:none;border-radius:10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+        .tabs button.active{background:var(--brand);border-color:var(--brand);color:#fff}
+        .total{padding:12px;background:var(--bg);border-radius:10px;font-weight:700;display:flex;justify-content:space-between}
+        .err{color:var(--bad);font-size:13px;min-height:18px}
+        #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:grid;gap:8px;z-index:100}
+        .t{padding:11px 18px;border-radius:10px;color:#fff;font-weight:600;box-shadow:var(--shadow);animation:in .2s}
+        .t.ok{background:var(--ok)}.t.bad{background:var(--bad)}
+        @keyframes in{from{opacity:0;transform:translateY(8px)}}
+        .loader{text-align:center;padding:30px;color:var(--muted)}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="bar">
+        <div class="brand">StayEase</div>
+        <nav id="nav">
+            <button data-view="search" class="active">Search</button>
+            <button data-view="hotels">Hotels</button>
+            <button data-view="bookings">My Bookings</button>
+            <button data-view="admin" id="adminTab" hidden>Admin</button>
+        </nav>
+        <div class="user" id="userBox"></div>
+    </div>
+</header>
+
+<main>
+    <!-- SEARCH -->
+    <section id="search" class="active">
+        <div class="hero">
+            <h1>Find your perfect stay</h1>
+            <p>Search available rooms by city and dates.</p>
+            <form id="searchForm" class="form">
+                <div><label>City / Location</label><input id="sLoc" placeholder="e.g. Chennai"></div>
+                <div><label>Check-in</label><input id="sIn" type="date" required></div>
+                <div><label>Check-out</label><input id="sOut" type="date" required></div>
+                <button class="btn light" type="submit">Search rooms</button>
+            </form>
+        </div>
+        <div id="searchResults"></div>
+    </section>
+
+    <!-- HOTELS -->
+    <section id="hotels">
+        <h2>All hotels</h2>
+        <div id="hotelList"></div>
+        <div id="hotelRooms"></div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section id="bookings">
+        <h2>My bookings</h2>
+        <div id="myBookings"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin">
+        <h2>Admin panel</h2>
+        <div class="panel">
+            <h3>Add hotel</h3>
+            <form id="hotelForm" class="form">
+                <div><label>Name</label><input name="name" required maxlength="150"></div>
+                <div><label>Location</label><input name="location" required maxlength="150"></div>
+                <div><label>Rating (0-5)</label><input name="rating" type="number" step="0.1" min="0" max="5" required></div>
+                <div><label>Description</label><input name="description" maxlength="1000"></div>
+                <button class="btn" type="submit">Add hotel</button>
+            </form>
+        </div>
+        <div class="panel">
+            <h3>Add room</h3>
+            <form id="roomForm" class="form">
+                <div><label>Hotel</label><select name="hotelId" id="roomHotel" required></select></div>
+                <div><label>Room no.</label><input name="roomNumber" required maxlength="20"></div>
+                <div><label>Type</label><input name="roomType" placeholder="Deluxe, Suite..." required maxlength="50"></div>
+                <div><label>Price / night</label><input name="price" type="number" step="0.01" min="0.01" required></div>
+                <div><label>Available</label><select name="available"><option value="true">Yes</option><option value="false">No</option></select></div>
+                <button class="btn" type="submit">Add room</button>
+            </form>
+        </div>
+        <h3>Hotels</h3><div class="scroll" id="adminHotels"></div>
+        <h3>Rooms</h3><div class="scroll" id="adminRooms"></div>
+        <h3>All bookings</h3><div class="scroll" id="adminBookings"></div>
+    </section>
+</main>
+
+<!-- BOOKING DIALOG -->
+<dialog id="bookDlg">
+    <h3>Book this room</h3>
+    <div id="bookInfo" class="muted" style="margin-bottom:12px"></div>
+    <div class="stack">
+        <div><label>Check-in</label><input id="bIn" type="date"></div>
+        <div><label>Check-out</label><input id="bOut" type="date"></div>
+        <div class="total"><span id="bNights">0 nights</span><span id="bTotal">₹0</span></div>
+        <div class="err" id="bErr"></div>
+        <div class="row"><button class="btn ghost" id="bCancel" type="button">Close</button><button class="btn" id="bConfirm" type="button">Confirm booking</button></div>
+    </div>
+</dialog>
+
+<!-- AUTH DIALOG -->
+<dialog id="authDlg">
+    <div class="tabs"><button id="tabLogin" class="active" type="button">Login</button><button id="tabReg" type="button">Register</button></div>
+    <form id="authForm" class="stack">
+        <div id="nameWrap" hidden><label>Full name</label><input id="aName"></div>
+        <div><label>Email</label><input id="aEmail" type="email" required></div>
+        <div>
+            <label for="aPass">Password</label>
+            <div class="password-row">
+                <input id="aPass" type="password" minlength="6" autocomplete="current-password" required>
+                <button class="btn ghost" id="togglePass" type="button" aria-controls="aPass" aria-pressed="false">Show</button>
+            </div>
+        </div>
+        <div class="err" id="aErr"></div>
+        <div class="row"><button class="btn ghost" id="aClose" type="button">Close</button><button class="btn" id="aSubmit" type="submit">Login</button></div>
+    </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+    /* ---------- helpers ---------- */
+    const $ = s => document.querySelector(s);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const money = n => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+    const iso = d => d.toISOString().slice(0, 10);
+    const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+    const nightsBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+    function toast(msg, type = 'ok') {
+        const t = document.createElement('div');
+        t.className = 't ' + type; t.textContent = msg;
+        $('#toast').appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+    }
+
+    /* ---------- state + api ---------- */
+    const state = { token: sessionStorage.getItem('token'), email: sessionStorage.getItem('email'), role: sessionStorage.getItem('role') };
+    const rooms = new Map();           // roomId -> room (for booking dialog)
+    let lastSearch = { in: '', out: '' };
+
+    // Spring Boot backend. The frontend is served by IntelliJ on port 63342,
+    // so API requests must explicitly target the backend on port 8082.
+    const API_BASE = 'http://localhost:8082';
+
+    async function api(path, { method = 'GET', body, token = state.token } = {}) {
+        const headers = {};
+        if (body) headers['Content-Type'] = 'application/json';
+        if (token) headers['Authorization'] = 'Basic ' + token;
+        const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+        const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        let data = null;
+        const text = await res.text();
+        if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+        if (!res.ok) {
+            if (res.status === 401 && state.token && token === state.token) logout(true);
+            let msg = data?.fields ? Object.values(data.fields).join(', ') : data?.error || data?.message || ('Request failed (' + res.status + ')');
+            if (res.status === 403 && !data?.error) msg = 'You do not have permission for this action';
+            if (res.status === 401) msg = data?.error || 'Invalid email or password';
+            const e = new Error(msg); e.status = res.status; throw e;
+        }
+        return data;
+    }
+
+    /* ---------- auth ---------- */
+    const makeToken = (e, p) => btoa(unescape(encodeURIComponent(e + ':' + p)));
+
+    async function login(email, pass) {
+        email = email.trim().toLowerCase();
+        const token = makeToken(email, pass);
+        await api('/api/bookings/my', { token });                    // 200 = valid credentials
+        let role = 'USER';
+        try { await api('/api/bookings', { token }); role = 'ADMIN'; } catch (e) { /* 403 = normal user */ }
+        Object.assign(state, { token, email, role });
+        sessionStorage.setItem('token', token); sessionStorage.setItem('email', email); sessionStorage.setItem('role', role);
+        renderUser();
+    }
+
+    function logout(silent) {
+        Object.assign(state, { token: null, email: null, role: null });
+        sessionStorage.clear();
+        renderUser();
+        if (['bookings', 'admin'].includes(currentView)) show('search');
+        if (!silent) toast('Logged out');
+    }
+
+    function renderUser() {
+        const box = $('#userBox');
+        if (state.token) {
+            box.innerHTML = `<span>${esc(state.email)}</span>${state.role === 'ADMIN' ? '<span class="badge ADMIN">ADMIN</span>' : ''}<button class="btn ghost sm" id="logoutBtn">Logout</button>`;
+            $('#logoutBtn').onclick = () => logout();
+        } else {
+            box.innerHTML = '<button class="btn sm" id="loginBtn">Login / Register</button>';
+            $('#loginBtn').onclick = () => openAuth('login');
+        }
+        $('#adminTab').hidden = state.role !== 'ADMIN';
+    }
+
+    let authMode = 'login';
+    function openAuth(mode) {
+        authMode = mode;
+        $('#tabLogin').classList.toggle('active', mode === 'login');
+        $('#tabReg').classList.toggle('active', mode === 'register');
+        $('#nameWrap').hidden = mode === 'login';
+        $('#aName').required = mode === 'register';
+        $('#aSubmit').textContent = mode === 'login' ? 'Login' : 'Create account';
+        $('#aErr').textContent = '';
+        if (!$('#authDlg').open) $('#authDlg').showModal();
+    }
+    $('#tabLogin').onclick = () => openAuth('login');
+    $('#tabReg').onclick = () => openAuth('register');
+    $('#aClose').onclick = () => $('#authDlg').close();
+
+    // Show or hide the password without changing its value.
+    $('#togglePass').onclick = () => {
+        const passwordInput = $('#aPass');
+        const toggleButton = $('#togglePass');
+        const shouldShow = passwordInput.type === 'password';
+        passwordInput.type = shouldShow ? 'text' : 'password';
+        toggleButton.textContent = shouldShow ? 'Hide' : 'Show';
+        toggleButton.setAttribute('aria-pressed', String(shouldShow));
+    };
+
+    $('#authForm').onsubmit = async e => {
+        e.preventDefault();
+        const btn = $('#aSubmit'); btn.disabled = true; $('#aErr').textContent = '';
+        const email = $('#aEmail').value, pass = $('#aPass').value;
+        try {
+            if (authMode === 'register') {
+                await api('/api/auth/register', { method: 'POST', body: { name: $('#aName').value, email, password: pass }, token: null });
+            }
+            await login(email, pass);
+            $('#authDlg').close(); $('#authForm').reset();
+            toast('Welcome, ' + state.email);
+            if (pendingAfterLogin) { const f = pendingAfterLogin; pendingAfterLogin = null; f(); }
+        } catch (err) { $('#aErr').textContent = err.message; }
+        btn.disabled = false;
+    };
+    let pendingAfterLogin = null;
+
+    /* ---------- navigation ---------- */
+    let currentView = 'search';
+    function show(view) {
+        if ((view === 'bookings' || view === 'admin') && !state.token) {
+            pendingAfterLogin = () => show(view); openAuth('login'); return;
+        }
+        currentView = view;
+        document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === view));
+        document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+        if (view === 'hotels') loadHotels();
+        if (view === 'bookings') loadMyBookings();
+        if (view === 'admin') loadAdmin();
+    }
+    $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.view); };
+
+    /* ---------- room card + search ---------- */
+    function roomCard(r, nights) {
+        rooms.set(r.id, r);
+        const h = r.hotel || {};
+        return `<div class="card">
+    <div class="row"><h3>${esc(h.name)}</h3><span class="stars">★ ${esc(h.rating)}</span></div>
+    <div class="muted">📍 ${esc(h.location)}</div>
+    <div>${esc(r.roomType)} · Room ${esc(r.roomNumber)}</div>
+    <div class="row" style="margin-top:6px">
+      <div class="price">${money(r.price)} <small>/ night</small></div>
+      <button class="btn sm" data-book="${r.id}" ${r.available ? '' : 'disabled'}>${r.available ? 'Book' : 'Unavailable'}</button>
+    </div>
+    ${nights > 0 ? `<div class="muted">${nights} night${nights > 1 ? 's' : ''}: <b>${money(r.price * nights)}</b></div>` : ''}
+  </div>`;
+    }
+
+    $('#sIn').value = iso(addDays(new Date(), 1));
+    $('#sOut').value = iso(addDays(new Date(), 2));
+    $('#sIn').min = iso(new Date());
+
+    $('#searchForm').onsubmit = async e => {
+        e.preventDefault();
+        const loc = $('#sLoc').value.trim(), cin = $('#sIn').value, cout = $('#sOut').value;
+        const box = $('#searchResults');
+        if (nightsBetween(cin, cout) < 1) { toast('Check-out must be after check-in', 'bad'); return; }
+        lastSearch = { in: cin, out: cout };
+        box.innerHTML = '<div class="loader">Searching…</div>';
+        try {
+            const list = await api(`/api/search/rooms?location=${encodeURIComponent(loc)}&checkIn=${cin}&checkOut=${cout}`);
+            const n = nightsBetween(cin, cout);
+            box.innerHTML = list.length
+                ? `<h2>${list.length} room${list.length > 1 ? 's' : ''} available</h2><div class="grid">${list.map(r => roomCard(r, n)).join('')}</div>`
+                : '<div class="empty">No rooms available for these dates. Try different dates or another city.</div>';
+        } catch (err) { box.innerHTML = ''; toast(err.message, 'bad'); }
+    };
+
+    /* ---------- hotels ---------- */
+    async function loadHotels() {
+        const box = $('#hotelList'); $('#hotelRooms').innerHTML = '';
+        box.innerHTML = '<div class="loader">Loading…</div>';
+        try {
+            const list = await api('/api/hotels');
+            box.innerHTML = list.length ? `<div class="grid">${list.map(h => `
+      <div class="card">
+        <div class="row"><h3>${esc(h.name)}</h3><span class="stars">★ ${esc(h.rating)}</span></div>
+        <div class="muted">📍 ${esc(h.location)}</div>
+        <div>${esc(h.description)}</div>
+        <button class="btn ghost sm" data-hotel="${h.id}" style="margin-top:8px;align-self:flex-start">View rooms</button>
+      </div>`).join('')}</div>` : '<div class="empty">No hotels yet.</div>';
+        } catch (err) { box.innerHTML = ''; toast(err.message, 'bad'); }
+    }
+
+    async function loadHotelRooms(id) {
+        const box = $('#hotelRooms');
+        box.innerHTML = '<div class="loader">Loading rooms…</div>';
+        try {
+            const list = await api(`/api/hotels/${id}/rooms`);
+            box.innerHTML = '<h2 style="margin-top:26px">Rooms</h2>' + (list.length
+                ? `<div class="grid">${list.map(r => roomCard(r, 0)).join('')}</div>`
+                : '<div class="empty">This hotel has no rooms yet.</div>');
+            box.scrollIntoView({ behavior: 'smooth' });
+        } catch (err) { box.innerHTML = ''; toast(err.message, 'bad'); }
+    }
+
+    /* ---------- booking dialog ---------- */
+    let bookingRoom = null;
+    function openBook(roomId) {
+        const go = () => {
+            bookingRoom = rooms.get(roomId); if (!bookingRoom) return;
+            const h = bookingRoom.hotel || {};
+            $('#bookInfo').innerHTML = `<b>${esc(h.name)}</b> · ${esc(bookingRoom.roomType)} (Room ${esc(bookingRoom.roomNumber)})<br>${money(bookingRoom.price)} per night`;
+            $('#bIn').min = iso(new Date());
+            $('#bIn').value = lastSearch.in || iso(addDays(new Date(), 1));
+            $('#bOut').value = lastSearch.out || iso(addDays(new Date(), 2));
+            $('#bErr').textContent = '';
+            calcTotal(); $('#bookDlg').showModal();
+        };
+        if (!state.token) { pendingAfterLogin = go; openAuth('login'); } else go();
+    }
+    function calcTotal() {
+        const n = nightsBetween($('#bIn').value, $('#bOut').value);
+        $('#bNights').textContent = n > 0 ? `${n} night${n > 1 ? 's' : ''}` : 'Invalid dates';
+        $('#bTotal').textContent = n > 0 && bookingRoom ? money(bookingRoom.price * n) : '—';
+    }
+    $('#bIn').onchange = $('#bOut').onchange = calcTotal;
+    $('#bCancel').onclick = () => $('#bookDlg').close();
+    $('#bConfirm').onclick = async () => {
+        const btn = $('#bConfirm'); btn.disabled = true; $('#bErr').textContent = '';
+        try {
+            await api('/api/bookings', { method: 'POST', body: { roomId: bookingRoom.id, checkInDate: $('#bIn').value, checkOutDate: $('#bOut').value } });
+            $('#bookDlg').close(); toast('Booking confirmed!'); show('bookings');
+        } catch (err) { $('#bErr').textContent = err.message; }
+        btn.disabled = false;
+    };
+
+    /* ---------- my bookings ---------- */
+    const bookingCard = b => `<div class="card">
+  <div class="row"><h3>${esc(b.hotelName)}</h3><span class="badge ${esc(b.status)}">${esc(b.status)}</span></div>
+  <div class="muted">Room ${esc(b.roomNumber)} · Booking #${esc(b.id)}</div>
+  <div>${esc(b.checkInDate)} → ${esc(b.checkOutDate)}</div>
+  <div class="row"><div class="price">${money(b.totalPrice)}</div>
+  ${b.status === 'CONFIRMED' ? `<button class="btn danger sm" data-cancel="${b.id}">Cancel</button>` : ''}</div>
+</div>`;
+
+    async function loadMyBookings() {
+        const box = $('#myBookings'); box.innerHTML = '<div class="loader">Loading…</div>';
+        try {
+            const list = await api('/api/bookings/my');
+            box.innerHTML = list.length ? `<div class="grid">${list.map(bookingCard).join('')}</div>` : '<div class="empty">You have no bookings yet. Search for a room to get started.</div>';
+        } catch (err) { box.innerHTML = ''; toast(err.message, 'bad'); }
+    }
+
+    async function cancelBooking(id) {
+        if (!confirm('Cancel booking #' + id + '?')) return;
+        try { await api('/api/bookings/' + id, { method: 'DELETE' }); toast('Booking cancelled'); currentView === 'admin' ? loadAdmin() : loadMyBookings(); }
+        catch (err) { toast(err.message, 'bad'); }
+    }
+
+    /* ---------- admin ---------- */
+    async function loadAdmin() {
+        try {
+            const [hotels, allRooms, bookings] = await Promise.all([api('/api/hotels'), api('/api/rooms'), api('/api/bookings')]);
+            $('#roomHotel').innerHTML = hotels.map(h => `<option value="${h.id}">${esc(h.name)} (#${h.id})</option>`).join('');
+            $('#adminHotels').innerHTML = hotels.length ? `<table><tr><th>ID</th><th>Name</th><th>Location</th><th>Rating</th><th></th></tr>${
+                hotels.map(h => `<tr><td>${h.id}</td><td>${esc(h.name)}</td><td>${esc(h.location)}</td><td>${esc(h.rating)}</td><td><button class="btn danger sm" data-delhotel="${h.id}">Delete</button></td></tr>`).join('')}</table>` : '<div class="empty">No hotels.</div>';
+            $('#adminRooms').innerHTML = allRooms.length ? `<table><tr><th>ID</th><th>Hotel</th><th>Room</th><th>Type</th><th>Price</th><th>Available</th><th></th></tr>${
+                allRooms.map(r => `<tr><td>${r.id}</td><td>${esc(r.hotel?.name)}</td><td>${esc(r.roomNumber)}</td><td>${esc(r.roomType)}</td><td>${money(r.price)}</td><td>${r.available ? 'Yes' : 'No'}</td><td><button class="btn danger sm" data-delroom="${r.id}">Delete</button></td></tr>`).join('')}</table>` : '<div class="empty">No rooms.</div>';
+            $('#adminBookings').innerHTML = bookings.length ? `<table><tr><th>ID</th><th>Hotel</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr>${
+                bookings.map(b => `<tr><td>${b.id}</td><td>${esc(b.hotelName)}</td><td>${esc(b.roomNumber)}</td><td>${esc(b.checkInDate)} → ${esc(b.checkOutDate)}</td><td>${money(b.totalPrice)}</td><td><span class="badge ${esc(b.status)}">${esc(b.status)}</span></td><td>${b.status === 'CONFIRMED' ? `<button class="btn danger sm" data-cancel="${b.id}">Cancel</button>` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">No bookings.</div>';
+        } catch (err) { toast(err.message, 'bad'); }
+    }
+
+    $('#hotelForm').onsubmit = async e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        try {
+            await api('/api/hotels', { method: 'POST', body: { name: f.get('name'), location: f.get('location'), description: f.get('description'), rating: Number(f.get('rating')) } });
+            e.target.reset(); toast('Hotel added'); loadAdmin();
+        } catch (err) { toast(err.message, 'bad'); }
+    };
+    $('#roomForm').onsubmit = async e => {
+        e.preventDefault(); const f = new FormData(e.target);
+        try {
+            await api('/api/rooms', { method: 'POST', body: { roomNumber: f.get('roomNumber'), roomType: f.get('roomType'), price: Number(f.get('price')), available: f.get('available') === 'true', hotel: { id: Number(f.get('hotelId')) } } });
+            e.target.reset(); toast('Room added'); loadAdmin();
+        } catch (err) { toast(err.message, 'bad'); }
+    };
+
+    async function del(url, label) {
+        if (!confirm('Delete this ' + label + '?')) return;
+        try { await api(url, { method: 'DELETE' }); toast(label + ' deleted'); loadAdmin(); }
+        catch (err) { toast(err.message, 'bad'); }
+    }
+
+    /* ---------- global click handling ---------- */
+    document.addEventListener('click', e => {
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.dataset.book) openBook(Number(t.dataset.book));
+        else if (t.dataset.hotel) loadHotelRooms(t.dataset.hotel);
+        else if (t.dataset.cancel) cancelBooking(t.dataset.cancel);
+        else if (t.dataset.delhotel) del('/api/hotels/' + t.dataset.delhotel, 'hotel');
+        else if (t.dataset.delroom) del('/api/rooms/' + t.dataset.delroom, 'room');
+    });
+
+    renderUser();
+    if (state.token) api('/api/bookings/my').catch(() => {});   // validates saved login
+</script>
+</body>
+</html>
